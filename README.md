@@ -2,11 +2,11 @@
 
 # Barista
 
-A small menu bar app that keeps your Mac awake for 1 to 8 hours, for example while coding agents, builds or downloads are running.
+**Coffee for your Mac, so it doesn't fall asleep during long agent runs.**
 
-![The menu bar mug when off, and with 8 hours, 4 hours, 1 hour and 15 minutes left](docs/menu-bar.png)
+<img src="docs/mug.gif" width="320" alt="The menu bar mug draining from 8 hours to empty">
 
-The mug works like a battery icon. A full mug is 8 hours, and the time left is shown next to it: hours (rounded up), then minutes during the last hour. An empty mug without steam means Barista is off and your Mac sleeps as usual.
+A tiny menu bar app that keeps your Mac awake for 1 to 8 hours. Click the mug, pick a time, and let your agents work.
 
 ## Install
 
@@ -16,15 +16,6 @@ You need an Apple Silicon Mac with macOS 13 or newer.
 2. Open Barista. macOS will say it can't verify the app, because it isn't signed with an Apple developer certificate. Close that message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
 
 If you'd rather not run an unverified download, [build it yourself](#build-from-source).
-
-## Use
-
-Click the mug and pick how long to stay awake. Picking another time starts the countdown again from now.
-
-- **Turn Off** ends the session early.
-- **Keep Display On Too** also stops the screen from turning off. Without it, the screen can go dark while your Mac keeps working.
-- **Launch at Login** starts Barista with your Mac.
-- **Quit Barista** ends the session and restores normal sleep.
 
 ## Good to know
 
