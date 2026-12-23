@@ -29,6 +29,11 @@ final class KeepAwake {
 
     var isActive: Bool { endDate != nil }
 
+    /// Whole minutes left, rounded up so it never shows 0 while running. Nil when off.
+    var minutesLeft: Int? {
+        endDate.map { max(1, Int(($0.timeIntervalSinceNow / 60).rounded(.up))) }
+    }
+
     @discardableResult
     func start(for duration: TimeInterval) -> Bool {
         hold(until: Date(timeIntervalSinceNow: duration))

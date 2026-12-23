@@ -3,12 +3,14 @@ import ServiceManagement
 
 final class MenuController: NSObject, NSMenuDelegate {
     static let displayKey = "keepsDisplayOn"
+    static let maxHours = 8
 
     let keepAwake: KeepAwake
     let menu = NSMenu()
     private let defaults: UserDefaults
-    private var statusItem: NSStatusItem?
+    private(set) var statusItem: NSStatusItem?
     private var selectedHours: Int?
+    private var buttonTimer: Timer?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -21,24 +23,44 @@ final class MenuController: NSObject, NSMenuDelegate {
     }
 
     func install() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.menu = menu
+        item.button?.imagePosition = .imageLeading
+        item.button?.font = Self.timeFont
         statusItem = item
         refresh()
     }
 
-    static func icon(active: Bool) -> NSImage? {
-        let image = NSImage(
-            systemSymbolName: active ? "cup.and.saucer.fill" : "cup.and.saucer",
-            accessibilityDescription: active ? "Barista: keeping awake" : "Barista: off"
-        )?.withSymbolConfiguration(.init(pointSize: 15, weight: .regular))
-        image?.isTemplate = true // follows light and dark menu bars
-        return image
+    private static let timeFont: NSFont = {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        return font.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 12) } ?? font
+    }()
+
+    /// Short time for the menu bar: hours rounded up ("3h"), then minutes in the last hour ("45m").
+    static func shortTime(minutes: Int) -> String {
+        minutes < 60 ? "\(minutes)m" : "\((minutes + 59) / 60)h"
+    }
+
+    private func updateButton() {
+        let minutes = keepAwake.minutesLeft
+        statusItem?.button?.image = MugIcon.image(level: minutes.map { Double($0) / Double(Self.maxHours * 60) })
+        statusItem?.button?.title = minutes.map(Self.shortTime) ?? ""
+    }
+
+    /// Updates once a minute, right when the minutes left change. No timer when off.
+    private func scheduleButtonUpdates() {
+        buttonTimer?.invalidate()
+        buttonTimer = nil
+        guard let endDate = keepAwake.endDate, let minutes = keepAwake.minutesLeft else { return }
+        let nextChange = endDate.addingTimeInterval(-Double(minutes - 1) * 60 + 0.1)
+        let timer = Timer(fire: nextChange, interval: 60, repeats: true) { [weak self] _ in self?.updateButton() }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        buttonTimer = timer
     }
 
     var statusText: String {
-        guard let endDate = keepAwake.endDate else { return "Off: Mac can sleep normally" }
-        let minutes = max(1, Int((endDate.timeIntervalSinceNow / 60).rounded(.up)))
+        guard let endDate = keepAwake.endDate, let minutes = keepAwake.minutesLeft else { return "Off: Mac can sleep normally" }
         let left = minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h \(minutes % 60)m"
         return "Awake until \(Self.clock(endDate)) (\(left) left)"
     }
@@ -53,7 +75,8 @@ final class MenuController: NSObject, NSMenuDelegate {
 
     private func refresh() {
         if !keepAwake.isActive { selectedHours = nil }
-        statusItem?.button?.image = Self.icon(active: keepAwake.isActive)
+        updateButton()
+        scheduleButtonUpdates()
         statusItem?.button?.toolTip = keepAwake.endDate.map { "Awake until \(Self.clock($0))" } ?? "Barista: off"
         rebuildMenu()
     }
@@ -70,7 +93,7 @@ final class MenuController: NSObject, NSMenuDelegate {
         let header = NSMenuItem(title: "Keep Awake For", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
-        for hours in 1...8 {
+        for hours in 1...Self.maxHours {
             let item = add(hours == 1 ? "1 Hour" : "\(hours) Hours", #selector(pickHours), key: "\(hours)")
             item.tag = hours
             item.state = hours == selectedHours ? .on : .off

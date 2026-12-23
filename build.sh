@@ -8,7 +8,7 @@ mkdir -p build
 flags=(-O -swift-version 5 -target "$(uname -m)-apple-macos13.0" -module-cache-path build/cache)
 
 if [[ "${1:-}" == test ]]; then
-    swiftc "${flags[@]}" Sources/KeepAwake.swift Sources/MenuController.swift Tests/main.swift -o build/tests
+    swiftc "${flags[@]}" Sources/{KeepAwake,MugIcon,MenuController}.swift Tests/main.swift -o build/tests
     exec build/tests "${@:2}"
 fi
 
