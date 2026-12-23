@@ -1,0 +1,10 @@
+Barista keeps your Mac awake for 1 to 8 hours.
+Needs an Apple Silicon Mac with macOS 13 or newer.
+
+1. Drag Barista to Applications and open it.
+2. macOS will say it can't verify the app, because it isn't registered with Apple.
+   Close that message, then go to System Settings > Privacy & Security,
+   scroll down and click "Open Anyway". You only need to do this once.
+3. Click the coffee mug in the menu bar and pick how long to stay awake.
+
+Closing the lid of a MacBook still puts it to sleep.

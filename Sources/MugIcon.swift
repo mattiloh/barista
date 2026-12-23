@@ -14,7 +14,7 @@ enum MugIcon {
         return image
     }
 
-    private static func draw(level: Double?, in context: CGContext) {
+    static func draw(level: Double?, in context: CGContext) {
         let line: CGFloat = 1.4
         let body = CGRect(x: 1.75, y: 1.5, width: 10.5, height: 10.5)
         context.setLineWidth(line)

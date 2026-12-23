@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key><string>Barista</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleIdentifier</key><string>local.barista</string>
     <key>CFBundleName</key><string>Barista</string>
     <key>CFBundlePackageType</key><string>APPL</string>
