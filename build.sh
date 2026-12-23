@@ -1,7 +1,7 @@
 #!/bin/bash
 # ./build.sh          build build/Barista.app
 # ./build.sh test     build and run the tests
-# ./build.sh install  build, copy to ~/Applications and launch
+# ./build.sh install  build, copy to /Applications and launch
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
@@ -22,9 +22,8 @@ echo "Built $PWD/$app"
 
 if [[ "${1:-}" == install ]]; then
     pkill -x Barista && sleep 1 || true
-    mkdir -p ~/Applications
-    rm -rf ~/Applications/Barista.app
-    cp -R "$app" ~/Applications/
-    open ~/Applications/Barista.app
-    echo "Installed ~/Applications/Barista.app"
+    rm -rf /Applications/Barista.app
+    cp -R "$app" /Applications/
+    open /Applications/Barista.app
+    echo "Installed /Applications/Barista.app"
 fi
