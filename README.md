@@ -6,7 +6,7 @@
 
 <img src="docs/mug.gif" width="320" alt="The menu bar mug draining from 8 hours to empty">
 
-A tiny menu bar app that keeps your Mac awake for 1 to 8 hours. Click the mug, pick a time, and let your agents work.
+A tiny menu bar app that keeps your Mac awake for 1 to 24 hours. Click the mug, pick a time, and let your agents work.
 
 ## Install
 

@@ -27,7 +27,7 @@ let system = [kIOPMAssertionTypePreventUserIdleSystemSleep as String]
 let display = [kIOPMAssertionTypePreventUserIdleDisplaySleep as String]
 
 check("starts off", heldTypes().isEmpty && !has("Turn Off"))
-for hours in 1...8 {
+for hours in MenuController.hourOptions {
     let title = hours == 1 ? "1 Hour" : "\(hours) Hours"
     click(title)
     let left = controller.keepAwake.endDate?.timeIntervalSinceNow ?? 0
@@ -35,6 +35,7 @@ for hours in 1...8 {
         && abs(left - Double(hours) * 3600) < 2 && controller.menu.item(withTitle: title)?.state == .on)
 }
 print("      ", controller.statusText)
+check("24 hours ends tomorrow", controller.statusText.contains("tomorrow"))
 let end = controller.keepAwake.endDate
 click("Keep Display On Too")
 check("display option swaps the assertion, keeps end time", heldTypes() == display && controller.keepAwake.endDate == end)
@@ -61,6 +62,7 @@ func ink(_ level: Double?) -> Int {
 }
 let amounts = [nil, 0, 0.25, 0.5, 0.75, 1].map(ink)
 check("each level shows more coffee than the last", zip(amounts, amounts.dropFirst()).allSatisfy { $0 < $1 })
+check("more than a mugful shows the same pill", ink(1.01) == ink(3) && ink(1.01) != ink(1))
 
 // The real menu bar button (visible for a moment while the tests run).
 controller.install()
@@ -75,7 +77,7 @@ func snapshot() {
 }
 check("button: no text when off", button.title.isEmpty && button.image != nil)
 snapshot()
-for (minutes, expected) in [(480, "8h"), (300, "5h"), (121, "3h"), (120, "2h"), (61, "2h"), (60, "1h"), (59, "59m"), (15, "15m"), (1, "1m")] {
+for (minutes, expected) in [(1440, "24h"), (481, "9h"), (480, "8h"), (300, "5h"), (121, "3h"), (120, "2h"), (61, "2h"), (60, "1h"), (59, "59m"), (15, "15m"), (1, "1m")] {
     controller.keepAwake.start(for: Double(minutes) * 60)
     check("button: \(minutes) min left shows \(expected)", button.title == expected)
     snapshot()

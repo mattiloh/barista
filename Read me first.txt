@@ -1,4 +1,4 @@
-Barista keeps your Mac awake for 1 to 8 hours.
+Barista keeps your Mac awake for 1 to 24 hours.
 Needs an Apple Silicon Mac with macOS 13 or newer.
 
 1. Drag Barista to Applications and open it.

@@ -3,7 +3,9 @@ import ServiceManagement
 
 final class MenuController: NSObject, NSMenuDelegate {
     static let displayKey = "keepsDisplayOn"
-    static let maxHours = 8
+    static let hourOptions = [1, 2, 4, 6, 8, 12, 24]
+    /// A full mug in the menu bar. Longer sessions show a pill until they get down to a mugful.
+    static let mugHours = 8
 
     let keepAwake: KeepAwake
     let menu = NSMenu()
@@ -43,7 +45,7 @@ final class MenuController: NSObject, NSMenuDelegate {
 
     private func updateButton() {
         let minutes = keepAwake.minutesLeft
-        statusItem?.button?.image = MugIcon.image(level: minutes.map { Double($0) / Double(Self.maxHours * 60) })
+        statusItem?.button?.image = MugIcon.image(level: minutes.map { Double($0) / Double(Self.mugHours * 60) })
         statusItem?.button?.title = minutes.map(Self.shortTime) ?? ""
     }
 
@@ -66,7 +68,8 @@ final class MenuController: NSObject, NSMenuDelegate {
     }
 
     private static func clock(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+        let time = date.formatted(date: .omitted, time: .shortened)
+        return Calendar.current.isDateInToday(date) ? time : "tomorrow \(time)"
     }
 
     // MARK: Menu
@@ -93,8 +96,8 @@ final class MenuController: NSObject, NSMenuDelegate {
         let header = NSMenuItem(title: "Keep Awake For", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
-        for hours in 1...Self.maxHours {
-            let item = add(hours == 1 ? "1 Hour" : "\(hours) Hours", #selector(pickHours), key: "\(hours)")
+        for hours in Self.hourOptions {
+            let item = add(hours == 1 ? "1 Hour" : "\(hours) Hours", #selector(pickHours), key: hours < 10 ? "\(hours)" : "")
             item.tag = hours
             item.state = hours == selectedHours ? .on : .off
         }
